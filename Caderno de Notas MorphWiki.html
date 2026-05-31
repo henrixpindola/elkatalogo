@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MorphWiki · Caderno de Notas Quine</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style id="wiki-theme-styles">
+    /* Estilos base e variáveis do tema */
+    :root {
+      --bg: #0b0c10;
+      --panel-bg: rgba(20, 22, 33, 0.75);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.15);
+      --success: #10b981;
+      --error: #f43f5e;
+      
+      --font-family: 'Plus Jakarta Sans', sans-serif;
+      --base-size: 16px;
+      --border-radius: 12px;
+      --line-height: 1.6;
+      --text-align: left;
+      
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Reset & Base HTML */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      font-size: var(--base-size);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      padding: 24px;
+      overflow-x: hidden;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--accent) 0%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* main Layout */
+    .wiki-layout {
+      display: flex;
+      gap: 24px;
+      flex: 1;
+    }
+
+    /* Position Menu Left/Right */
+    .wiki-layout.menu-left { flex-direction: row; }
+    .wiki-layout.menu-right { flex-direction: row-reverse; }
+
+    @media (max-width: 900px) {
+      .wiki-layout.menu-left, .wiki-layout.menu-right {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100% !important;
+        max-height: 40vh;
+        overflow-y: auto;
+        border-bottom: 2px solid var(--panel-border);
+        padding-bottom: 16px;
+      }
+      .article-list {
+        max-height: 200px;
+      }
+      .editor-textarea {
+        height: 60vh !important;
+      }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--border-radius);
+      padding: 18px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: var(--transition);
+    }
+
+    /* Estilos de Sidebar Customizados */
+    .panel-card.style-glass {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .panel-card.style-solid {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .panel-card.style-minimal {
+      background: transparent;
+      border: 1px dashed var(--panel-border);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+
+    /* Inputs */
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--border-radius);
+      padding: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, .btn-label {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: var(--border-radius);
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    button:hover, .btn-label:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+    }
+    button.btn-primary:hover {
+      opacity: 0.9;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    button.btn-danger {
+      color: var(--error);
+    }
+    button.btn-danger:hover {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.2);
+    }
+
+    /* Sidebar Tabs & Lists */
+    .sidebar-tabs {
+      display: flex;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 6px;
+      gap: 12px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .article-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 350px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .article-item {
+      padding: 8px 10px;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid transparent;
+    }
+
+    .article-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .article-item.active {
+      background: var(--accent-glow);
+      border-color: rgba(var(--accent), 0.2);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Tags Badge & List */
+    .tag-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+
+    .tag-list-item {
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    /* Content Area */
+    .content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .article-view {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--border-radius);
+      padding: 24px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 400px;
+      transition: var(--transition);
+    }
+
+    .article-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 12px;
+    }
+
+    .article-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .article-metadata {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Markdown styling inside articles */
+    .article-body {
+      line-height: var(--line-height);
+      text-align: var(--text-align);
+    }
+
+    .article-body h1 { font-size: 1.4rem; margin: 16px 0 8px; }
+    .article-body h2 { font-size: 1.25rem; margin: 14px 0 8px; }
+    .article-body h3 { font-size: 1.1rem; margin: 12px 0 8px; }
+    .article-body p { margin-bottom: 12px; }
+    .article-body strong { color: #fff; }
+    .article-body ul, .article-body ol { margin-left: 20px; margin-bottom: 12px; }
+    .article-body code { background: rgba(255, 255, 255, 0.08); padding: 2px 5px; border-radius: 4px; font-family: 'Fira Code', monospace; font-size: 0.85em; }
+    .article-body pre { background: rgba(0, 0, 0, 0.3); padding: 14px; border-radius: 6px; overflow-x: auto; margin-bottom: 12px; border: 1px solid rgba(255, 255, 255, 0.04); }
+    .article-body pre code { background: transparent; padding: 0; }
+    .article-body a { color: var(--accent); text-decoration: underline; cursor: pointer; }
+    .article-body a:hover { opacity: 0.8; }
+    .article-body label { cursor: pointer; }
+    .article-body input[type="checkbox"] { margin-right: 6px; }
+
+    /* Editor styling */
+    .editor-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .editor-textarea {
+      flex: 1;
+      height: 350px;
+      min-height: 300px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+
+    /* Native Modal dialogs */
+    dialog {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--border-radius);
+      background: rgba(10, 12, 20, 0.97);
+      color: var(--text);
+      padding: 24px;
+      width: 90%;
+      max-width: 550px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      outline: none;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    dialog h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .setting-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .color-pickers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .color-picker-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .color-picker-item input[type="color"] {
+      border: none;
+      background: transparent;
+      width: 44px;
+      height: 40px;
+      cursor: pointer;
+    }
+
+    .color-picker-item span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--success);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+      z-index: 9999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Seletor de Wikis styling */
+    .wiki-selector-container {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">Wiki salva com sucesso!</div>
+
+  <header>
+    <div class="brand">
+      <h1 class="brand-title" id="wikiHeaderTitle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent); margin-right:4px;"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+        MorphWiki
+      </h1>
+      <span class="brand-desc" id="wikiHeaderDesc">Seu Caderno de Notas Pessoais</span>
+    </div>
+    
+    <div class="btn-group">
+      <button onclick="app.createNewArticle()" class="btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Nova Página
+      </button>
+      <button onclick="app.openSettings()">⚙️ Personalizar</button>
+      <button onclick="app.saveWiki()" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border-color: rgba(16, 185, 129, 0.3);">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        Salvar Wiki
+      </button>
+    </div>
+  </header>
+
+  <main class="wiki-layout menu-left" id="wikiLayout">
+    
+    <aside class="sidebar">
+      
+      <div class="panel-card" id="wikiSelectPanel">
+        <div class="setting-group" style="margin-bottom: 0;">
+          <label for="wikiSelect">Biblioteca / Wiki Ativa</label>
+          <div class="wiki-selector-container">
+            <select id="wikiSelect" onchange="app.handleWikiChange()" style="flex: 1;">
+              <option value="Geral">Geral</option>
+            </select>
+            <button onclick="app.createNewWikiNamespace()" title="Criar Nova Biblioteca" style="padding: 10px;">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card" id="searchPanel">
+        <input type="text" id="searchBar" placeholder="Pesquisar notas..." oninput="app.handleSearch()">
+      </div>
+
+      <div class="panel-card" id="navPanel" style="flex: 1;">
+        <div class="sidebar-tabs">
+          <button id="tab-all" class="tab-btn active" onclick="app.setTab('all')">Artigos</button>
+          <button id="tab-tags" class="tab-btn" onclick="app.setTab('tags')">Tags</button>
+          <button id="tab-recent" class="tab-btn" onclick="app.setTab('recent')">Recentes</button>
+        </div>
+
+        <ul class="article-list" id="sidebarList">
+          </ul>
+      </div>
+
+      <div class="panel-card" id="exportPanel">
+        <div class="btn-group" style="width: 100%">
+          <button style="flex: 1" onclick="app.exportJson()">Exportar JSON</button>
+          <label class="btn-label" style="flex: 1; cursor: pointer;">
+            Importar JSON
+            <input type="file" hidden accept=".json" onchange="app.importJson(this)">
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <section class="content-area">
+      
+      <div class="article-view" id="articleViewPanel">
+        <div class="article-title-row">
+          <div>
+            <h2 class="article-title" id="viewTitle">Página Inicial</h2>
+            <div class="article-metadata" id="viewMeta">Criado em: 26/05/2026</div>
+          </div>
+          <div class="btn-group">
+            <button onclick="app.startEditing()">Editar</button>
+            <button onclick="app.exportSingleArticle()">Exportar Nota</button>
+            <button class="btn-danger" id="btnDelete" onclick="app.deleteCurrentArticle()">Excluir</button>
+          </div>
+        </div>
+        
+        <div id="viewTags" style="margin-top: -6px;">
+          </div>
+
+        <div class="article-body" id="viewBody">
+          </div>
+      </div>
+
+      <div class="article-view" id="articleEditPanel" style="display: none;">
+        <div class="editor-container">
+          <div style="display: flex; gap: 12px;">
+            <div style="flex: 2">
+              <input type="text" id="editTitle" placeholder="Título do Artigo" required>
+            </div>
+            <div style="flex: 1">
+              <input type="text" id="editTags" placeholder="Tags (separadas por vírgula)">
+            </div>
+          </div>
+
+          <textarea id="editText" class="editor-textarea" placeholder="Escreva seu artigo usando Markdown..."></textarea>
+          
+          <div class="btn-group" style="margin-top: 10px;">
+            <button onclick="app.cancelEditing()" class="btn-danger">Cancelar</button>
+            <button onclick="app.saveCurrentArticle()" class="btn-primary" style="margin-left: auto;">Salvar Artigo (Ctrl+S)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settingsDialog" closedby="any" aria-labelledby="settingsTitle">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+      <h3 id="settingsTitle">⚙️ Personalização da Wiki</h3>
+      <button onclick="document.getElementById('settingsDialog').close()" style="border:none; background:transparent; font-size:1.2rem; color:var(--text-muted); padding:0">&times;</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div class="setting-group">
+        <label for="setWikiTitle">Título da Wiki</label>
+        <input type="text" id="setWikiTitle" placeholder="Título">
+      </div>
+      <div class="setting-group">
+        <label for="setWikiDesc">Descrição da Wiki</label>
+        <input type="text" id="setWikiDesc" placeholder="Descrição">
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div class="setting-group">
+        <label for="setWikiFont">Estilo de Fonte</label>
+        <select id="setWikiFont" onchange="app.previewSettings()">
+          <option value="sans">Sans-serif (Outfit / Jakarta)</option>
+          <option value="serif">Serif (Lora / Georgia)</option>
+          <option value="mono">Monospace (Fira Code)</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label for="setWikiFontSize">Tamanho de Fonte</label>
+        <select id="setWikiFontSize" onchange="app.previewSettings()">
+          <option value="small">Pequeno (13px)</option>
+          <option value="medium">Médio (16px)</option>
+          <option value="large">Grande (19px)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div class="setting-group">
+        <label for="setWikiLineHeight">Espaçamento de Linha</label>
+        <select id="setWikiLineHeight" onchange="app.previewSettings()">
+          <option value="narrow">Estreito (1.4)</option>
+          <option value="normal">Normal (1.6)</option>
+          <option value="wide">Largo (1.9)</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label for="setWikiTextAlign">Alinhamento do Texto</label>
+        <select id="setWikiTextAlign" onchange="app.previewSettings()">
+          <option value="left">Alinhado à Esquerda</option>
+          <option value="justify">Justificado</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div class="setting-group">
+        <label for="setWikiBorderRadius">Arredondamento de Cantos</label>
+        <select id="setWikiBorderRadius" onchange="app.previewSettings()">
+          <option value="sharp">Cantos Retos (0px)</option>
+          <option value="rounded">Padrão (8px)</option>
+          <option value="very-rounded">Muito Arredondado (20px)</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label for="setWikiSidebarStyle">Estilo do Menu Lateral</label>
+        <select id="setWikiSidebarStyle" onchange="app.previewSettings()">
+          <option value="glass">Glassmorphic (Vidro)</option>
+          <option value="solid">Sólido</option>
+          <option value="minimal">Minimalista</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label for="setWikiMenuPos">Posição do Menu (Sidebar)</label>
+      <select id="setWikiMenuPos" onchange="app.previewSettings()">
+        <option value="left">Esquerda</option>
+        <option value="right">Direita</option>
+      </select>
+    </div>
+
+    <div class="setting-group">
+      <label for="setWikiColorTheme">Esquema de Cores</label>
+      <select id="setWikiColorTheme" onchange="app.handleThemeSelect()">
+        <option value="dark-slate">Néon Roxo (Dark)</option>
+        <option value="cyan-dark">Ciano Cósmico (Dark)</option>
+        <option value="forest-green">Verde Floresta (Dark)</option>
+        <option value="solarized-light">Solarized (Light)</option>
+        <option value="custom">Cores Customizadas...</option>
+      </select>
+    </div>
+
+    <div class="setting-group" id="customColorsContainer" style="display: none;">
+      <label>Cores Customizadas</label>
+      <div class="color-pickers">
+        <div class="color-picker-item">
+          <input type="color" id="customBg" onchange="app.previewSettings()">
+          <span>Fundo</span>
+        </div>
+        <div class="color-picker-item">
+          <input type="color" id="customText" onchange="app.previewSettings()">
+          <span>Texto</span>
+        </div>
+        <div class="color-picker-item">
+          <input type="color" id="customAccent" onchange="app.previewSettings()">
+          <span>Destaque</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dialog-footer" style="margin-top: 20px;">
+      <button onclick="document.getElementById('settingsDialog').close()" class="btn-danger">Cancelar</button>
+      <button onclick="app.applyAndSaveSettings()" class="btn-primary">✓ Aplicar e Fechar</button>
+    </div>
+  </dialog>
+
+  <script id="wiki-data" type="application/json">{}</script>
+
+  <script>
+    const app = {
+      // Estado Inicial Default se a tag json estiver vazia
+      state: {
+        settings: {
+          title: "MorphWiki",
+          description: "Seu Caderno de Notas Pessoais",
+          theme: "dark-slate",
+          fontStyle: "sans",
+          fontSize: "medium",
+          menuPosition: "left",
+          lineHeight: "normal",
+          textAlign: "left",
+          borderRadius: "rounded",
+          sidebarStyle: "glass",
+          customColors: {
+            bg: "#0b0c10",
+            text: "#e2e8f0",
+            accent: "#8b5cf6"
+          }
+        },
+        currentWiki: "Geral",
+        wikis: ["Geral"],
+        articles: [
+          {
+            id: "initial-home",
+            title: "Página Inicial",
+            content: `# Bem-vindo à MorphWiki! 🚀\n\nEste é o seu novo caderno de notas pessoais e wiki auto-contida. Ela roda e se salva inteiramente a partir de um único arquivo HTML.\n\n### Principais Recursos:\n* **Markdown nativo**: Suporte a formatação com listas, títulos, código e links.\n* **Design Premium**: Menu com layouts customizáveis, fontes premium e cores elegantes.\n* **Mecanismo Quine**: Ao clicar em **"Salvar Wiki"**, o arquivo HTML atualizado é baixado com todas as suas notas salvas nele!\n\n### Como Criar Links entre Páginas:\nUse colchetes duplos para criar links internos facilmente. Por exemplo: [[Instruções]]. O link criará automaticamente a nova página ao ser clicado caso ela não exista.`,
+            tags: "geral, pessoal",
+            created: 1716682200000,
+            modified: 1716682200000,
+            wiki: "Geral"
+          },
+          {
+            id: "initial-instructions",
+            title: "Instruções",
+            content: `## Manual Rápido da MorphWiki\n\n### Como editar:\n1. Clique em **Editar** no topo de qualquer nota.\n2. Insira o título, tags separadas por vírgula e altere o conteúdo.\n3. Clique em **Salvar Artigo** para gravar.\n\n### Configurando a Aparência:\nAbra a janela **"Personalizar"** no cabeçalho para:\n* Alterar a fonte (Sans-serif, Serif, Mono).\n* Mudar o tamanho das fontes e a posição do menu lateral (Esquerda ou Direita).\n* Escolher entre esquemas de cores pré-configurados ou criar suas próprias cores.\n\n### Importação e Exportação:\n* Use a exportação para fazer backup de seus artigos em formato JSON.\n* Na importação, notas redundantes serão acrescentadas adicionando a numeração incremental correspondente (ex: \`Nota (2)\`).`,
+            tags: "ajuda, manual",
+            created: 1716682300000,
+            modified: 1716682300000,
+            wiki: "Geral"
+          }
+        ]
+      },
+
+      currentArticleId: "initial-home",
+      currentTab: "all",
+      searchQuery: "",
+
+      // DOM Helpers
+      $: id => document.getElementById(id),
+
+      init() {
+        // Tenta ler o banco de dados quine
+        const dataTag = this.$('wiki-data');
+        if (dataTag && dataTag.textContent.trim() !== '{}' && dataTag.textContent.trim() !== '') {
+          try {
+            const parsed = JSON.parse(dataTag.textContent);
+            if (parsed.articles && Array.isArray(parsed.articles)) {
+              this.state = parsed;
+            }
+          } catch (e) {
+            console.error("Falha ao ler dados quine do HTML. Carregando dados padrões.", e);
+          }
+        }
+
+        // Garante que o array de sub-wikis exista no estado
+        if (!this.state.wikis) {
+          this.state.wikis = ["Geral"];
+        }
+        if (!this.state.currentWiki) {
+          this.state.currentWiki = "Geral";
+        }
+
+        // Alinha os dados dos artigos existentes sem wiki informada para a wiki Geral
+        this.state.articles.forEach(art => {
+          if (!art.wiki) art.wiki = "Geral";
+        });
+
+        // Alimenta e atualiza o dropdown das Wikis na barra lateral
+        this.updateWikiSelectOptions();
+
+        // Aplica estilizações iniciais salvas no estado
+        this.applyStyling(this.state.settings);
+
+        // Define a nota inicial ativa
+        this.autoSelectActiveArticle();
+
+        // Atualiza títulos do cabeçalho
+        this.updateHeaderInfo();
+
+        // Configura fallback do modal
+        this.setupModalFallback();
+
+        // Renderiza
+        this.renderSidebar();
+        this.renderActiveArticle();
+      },
+
+      autoSelectActiveArticle() {
+        const activeWiki = this.state.currentWiki;
+        const wikiArticles = this.state.articles.filter(a => a.wiki === activeWiki);
+
+        if (wikiArticles.length > 0) {
+          const exists = wikiArticles.some(a => a.id === this.currentArticleId);
+          if (!exists) {
+            this.currentArticleId = wikiArticles[0].id;
+          }
+        } else {
+          this.currentArticleId = null;
+        }
+      },
+
+      updateHeaderInfo() {
+        this.$('wikiHeaderTitle').innerHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent); margin-right:4px;"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+          ${this.state.settings.title || 'MorphWiki'}
+        `;
+        this.$('wikiHeaderDesc').textContent = this.state.settings.description || '';
+        document.title = this.state.settings.title || 'MorphWiki';
+      },
+
+      // --- MULTI-WIKI NAMESPACE METHODS ---
+      updateWikiSelectOptions() {
+        const select = this.$('wikiSelect');
+        select.innerHTML = '';
+        
+        // Coleta Wikis salvas no state + qualquer Wiki implícita dos artigos
+        const wikisList = this.getWikisList();
+        
+        wikisList.forEach(w => {
+          const opt = document.createElement('option');
+          opt.value = w;
+          opt.textContent = w;
+          select.appendChild(opt);
+        });
+        
+        select.value = this.state.currentWiki;
+      },
+
+      getWikisList() {
+        const set = new Set(this.state.wikis || ["Geral"]);
+        this.state.articles.forEach(a => {
+          if (a.wiki) set.add(a.wiki);
+        });
+        return [...set].sort();
+      },
+
+      createNewWikiNamespace() {
+        const name = prompt("Digite o nome da nova Biblioteca / Wiki:");
+        if (!name) return;
+        const cleanName = name.trim();
+        if (cleanName.length < 1) return;
+
+        // Se já existe, apenas seleciona
+        const list = this.getWikisList();
+        if (list.map(w => w.toLowerCase()).includes(cleanName.toLowerCase())) {
+          alert('Uma biblioteca com este nome já existe.');
+          return;
+        }
+
+        if (!this.state.wikis) this.state.wikis = ["Geral"];
+        this.state.wikis.push(cleanName);
+        this.state.currentWiki = cleanName;
+
+        this.updateWikiSelectOptions();
+        
+        // Cria nota automática de boas vindas
+        const id = 'art_' + Date.now() + Math.random().toString(36).substr(2, 4);
+        const welcomeArt = {
+          id,
+          title: "Página Inicial",
+          content: `# Bem-vindo à Biblioteca "${cleanName}"! 📚\n\nEste é o espaço isolado de artigos da sua sub-wiki.\n\n### Como Linkar com outras Wikis:\nVocê só pode criar links de artigos para outras sub-wikis se escrever o nome da Wiki de destino no link!\n\nExemplo: \`[[Geral: Página Inicial]]\` apontará para a nota de Boas Vindas da Wiki Geral.\n\nUse e explore os namespaces!`,
+          tags: "boas-vindas",
+          created: Date.now(),
+          modified: Date.now(),
+          wiki: cleanName
+        };
+        this.state.articles.push(welcomeArt);
+        this.currentArticleId = id;
+
+        this.renderSidebar();
+        this.renderActiveArticle();
+        this.showToast(`Biblioteca "${cleanName}" criada!`);
+      },
+
+      handleWikiChange() {
+        this.state.currentWiki = this.$('wikiSelect').value;
+        this.autoSelectActiveArticle();
+        this.renderSidebar();
+        this.renderActiveArticle();
+      },
+
+      // --- RENDERIZAÇÕES DE TELA ---
+      renderSidebar() {
+        const list = this.$('sidebarList');
+        list.innerHTML = '';
+        
+        const activeWiki = this.state.currentWiki;
+        // Filtra artigos que pertencem apenas à Wiki ativa
+        let filtered = this.state.articles.filter(a => (a.wiki || "Geral") === activeWiki);
+        
+        // Filtro de Busca
+        if (this.searchQuery.trim() !== '') {
+          const q = this.searchQuery.toLowerCase();
+          filtered = filtered.filter(a => 
+            a.title.toLowerCase().includes(q) || 
+            a.content.toLowerCase().includes(q) || 
+            a.tags.toLowerCase().includes(q)
+          );
+        }
+
+        // Renderização baseada em Abas
+        if (this.currentTab === 'all') {
+          // Ordena alfabeticamente
+          filtered.sort((a,b) => a.title.localeCompare(b.title));
+          
+          filtered.forEach(art => {
+            const activeClass = art.id === this.currentArticleId ? 'active' : '';
+            const li = document.createElement('li');
+            li.className = `article-item ${activeClass}`;
+            li.onclick = () => this.selectArticle(art.id);
+            li.textContent = art.title;
+            list.appendChild(li);
+          });
+          
+          if (filtered.length === 0) {
+            list.innerHTML = '<li class="article-item" style="cursor:default; text-align:center; color:var(--text-muted)">Nenhuma nota encontrada.</li>';
+          }
+        } 
+        else if (this.currentTab === 'recent') {
+          // Ordena por data de modificação descendente
+          filtered.sort((a,b) => b.modified - a.modified);
+
+          filtered.forEach(art => {
+            const activeClass = art.id === this.currentArticleId ? 'active' : '';
+            const li = document.createElement('li');
+            li.className = `article-item ${activeClass}`;
+            li.onclick = () => this.selectArticle(art.id);
+            
+            const titleSpan = document.createElement('span');
+            titleSpan.textContent = art.title;
+            li.appendChild(titleSpan);
+
+            const dateSpan = document.createElement('span');
+            dateSpan.style.fontSize = '0.7rem';
+            dateSpan.style.color = 'var(--text-muted)';
+            dateSpan.textContent = this.formatDate(art.modified, true);
+            li.appendChild(dateSpan);
+            
+            list.appendChild(li);
+          });
+
+          if (filtered.length === 0) {
+            list.innerHTML = '<li class="article-item" style="cursor:default; text-align:center; color:var(--text-muted)">Nenhum item recente.</li>';
+          }
+        } 
+        else if (this.currentTab === 'tags') {
+          // Agrupa por tags
+          const tagsMap = {};
+          filtered.forEach(art => {
+            const tags = art.tags.split(',').map(t => t.trim()).filter(t => t !== '');
+            if (tags.length === 0) {
+              if (!tagsMap['sem tag']) tagsMap['sem tag'] = [];
+              tagsMap['sem tag'].push(art);
+            } else {
+              tags.forEach(t => {
+                const normalized = t.toLowerCase();
+                if (!tagsMap[normalized]) tagsMap[normalized] = [];
+                tagsMap[normalized].push(art);
+              });
+            }
+          });
+
+          const sortedTags = Object.keys(tagsMap).sort();
+          
+          sortedTags.forEach(tag => {
+            const tagContainer = document.createElement('li');
+            tagContainer.style.marginBottom = '12px';
+            
+            const tagTitle = document.createElement('strong');
+            tagTitle.className = 'tag-badge';
+            tagTitle.style.fontSize = '0.75rem';
+            tagTitle.style.background = 'var(--accent-glow)';
+            tagTitle.style.color = 'var(--text)';
+            tagTitle.textContent = `# ${tag.toUpperCase()} (${tagsMap[tag].length})`;
+            tagContainer.appendChild(tagTitle);
+
+            const subList = document.createElement('ul');
+            subList.style.listStyle = 'none';
+            subList.style.paddingLeft = '10px';
+            subList.style.marginTop = '4px';
+            subList.style.display = 'flex';
+            subList.style.flexDirection = 'column';
+            subList.style.gap = '4px';
+
+            tagsMap[tag].forEach(art => {
+              const activeClass = art.id === this.currentArticleId ? 'active' : '';
+              const subLi = document.createElement('li');
+              subLi.className = `article-item ${activeClass}`;
+              subLi.style.fontSize = '0.8rem';
+              subLi.onclick = () => this.selectArticle(art.id);
+              subLi.textContent = art.title;
+              subList.appendChild(subLi);
+            });
+
+            tagContainer.appendChild(subList);
+            list.appendChild(tagContainer);
+          });
+
+          if (sortedTags.length === 0) {
+            list.innerHTML = '<li class="article-item" style="cursor:default; text-align:center; color:var(--text-muted)">Nenhuma tag mapeada.</li>';
+          }
+        }
+      },
+
+      renderActiveArticle() {
+        const article = this.state.articles.find(a => a.id === this.currentArticleId);
+        
+        const viewPanel = this.$('articleViewPanel');
+        const editPanel = this.$('articleEditPanel');
+        viewPanel.style.display = 'flex';
+        editPanel.style.display = 'none';
+
+        if (!article) {
+          this.$('viewTitle').textContent = 'Sem nota';
+          this.$('viewMeta').textContent = '';
+          this.$('viewTags').innerHTML = '';
+          this.$('viewBody').innerHTML = `
+            <div style="text-align: center; padding: 40px 0; color: var(--text-muted);">
+              <p style="margin-bottom: 16px;">Selecione uma nota na barra lateral ou crie uma nova para começar.</p>
+              <button onclick="app.createNewArticle()" class="btn-primary">Criar Nova Página</button>
+            </div>
+          `;
+          this.$('btnDelete').style.display = 'none';
+          return;
+        }
+
+        this.$('btnDelete').style.display = 'inline-flex';
+        this.$('viewTitle').textContent = article.title;
+        this.$('viewMeta').textContent = `Biblioteca: ${article.wiki || 'Geral'} | Criado: ${this.formatDate(article.created)} | Modificado: ${this.formatDate(article.modified)}`;
+        
+        // Tags
+        const tagsContainer = this.$('viewTags');
+        tagsContainer.innerHTML = '';
+        if (article.tags.trim() !== '') {
+          article.tags.split(',').map(t => t.trim()).filter(t => t !== '').forEach(tag => {
+            const span = document.createElement('span');
+            span.className = 'tag-badge';
+            span.textContent = '#' + tag;
+            span.onclick = () => {
+              this.currentTab = 'tags';
+              this.searchQuery = tag;
+              this.$('searchBar').value = tag;
+              this.setTab('tags');
+            };
+            span.style.cursor = 'pointer';
+            tagsContainer.appendChild(span);
+          });
+        }
+
+        // Render Markdown content
+        this.$('viewBody').innerHTML = this.renderMarkdown(article.content);
+      },
+
+      // --- NAVEGAÇÃO E SELEÇÃO ---
+      selectArticle(id) {
+        // Prevenção de perda de dados ao navegar com modo de edição ativo
+        if (this.$('articleEditPanel').style.display === 'flex') {
+          if (!confirm("Você tem alterações não salvas. Deseja descartá-las?")) {
+            return; 
+          }
+        }
+        
+        this.currentArticleId = id;
+        this.renderSidebar();
+        this.renderActiveArticle();
+      },
+
+      setTab(tab) {
+        this.currentTab = tab;
+        this.$('tab-all').className = 'tab-btn' + (tab === 'all' ? ' active' : '');
+        this.$('tab-tags').className = 'tab-btn' + (tab === 'tags' ? ' active' : '');
+        this.$('tab-recent').className = 'tab-btn' + (tab === 'recent' ? ' active' : '');
+        
+        this.renderSidebar();
+      },
+
+      handleSearch() {
+        this.searchQuery = this.$('searchBar').value;
+        this.renderSidebar();
+      },
+
+      navigateToTitle(title) {
+        const activeWiki = this.state.currentWiki;
+        const found = this.state.articles.find(a => a.title.toLowerCase() === title.toLowerCase() && (a.wiki || "Geral") === activeWiki);
+        
+        if (found) {
+          this.selectArticle(found.id);
+        } else {
+          // Cria uma nova nota se não existir na Wiki atual
+          if (confirm(`A página "${title}" não existe na biblioteca "${activeWiki}". Deseja criá-la agora?`)) {
+            const id = 'art_' + Date.now() + Math.random().toString(36).substr(2, 4);
+            const newArt = {
+              id,
+              title: title,
+              content: `# ${title}\n\nEscreva sobre ${title} aqui...`,
+              tags: 'geral',
+              created: Date.now(),
+              modified: Date.now(),
+              wiki: activeWiki
+            };
+            this.state.articles.push(newArt);
+            this.currentArticleId = id;
+            this.renderSidebar();
+            this.renderActiveArticle();
+            this.showToast('Nova página criada via link!');
+          }
+        }
+      },
+
+      // Navegação para links entre namespaces (Ex: Estudos: Biologia)
+      navigateToCrossWiki(targetWiki, articleTitle) {
+        this.state.currentWiki = targetWiki;
+        this.$('wikiSelect').value = targetWiki;
+
+        const found = this.state.articles.find(a => 
+          a.title.toLowerCase() === articleTitle.toLowerCase() && 
+          (a.wiki || "Geral") === targetWiki
+        );
+
+        if (found) {
+          this.selectArticle(found.id);
+          this.showToast(`Navegado para a Wiki: ${targetWiki}`);
+        } else {
+          if (confirm(`O artigo "${articleTitle}" não existe na sub-wiki "${targetWiki}". Deseja criá-lo agora nessa biblioteca?`)) {
+            const id = 'art_' + Date.now() + Math.random().toString(36).substr(2, 4);
+            const newArt = {
+              id,
+              title: articleTitle,
+              content: `# ${articleTitle}\n\nEscreva sobre ${articleTitle} na sub-wiki ${targetWiki}...`,
+              tags: 'geral',
+              created: Date.now(),
+              modified: Date.now(),
+              wiki: targetWiki
+            };
+            this.state.articles.push(newArt);
+            this.currentArticleId = id;
+            this.renderSidebar();
+            this.renderActiveArticle();
+            this.showToast(`Nota criada na Wiki: ${targetWiki}`);
+          } else {
+            // Volta para a antiga
+            this.handleWikiChange();
+          }
+        }
+      },
+
+      // --- CRUD ARTIGOS ---
+      createNewArticle() {
+        this.$('articleViewPanel').style.display = 'none';
+        this.$('articleEditPanel').style.display = 'flex';
+        
+        this.$('editTitle').value = '';
+        this.$('editTags').value = '';
+        this.$('editText').value = '';
+        
+        this.editingNew = true;
+        this.$('editTitle').focus();
+      },
+
+      startEditing() {
+        const article = this.state.articles.find(a => a.id === this.currentArticleId);
+        if (!article) return;
+
+        this.$('articleViewPanel').style.display = 'none';
+        this.$('articleEditPanel').style.display = 'flex';
+
+        this.$('editTitle').value = article.title;
+        this.$('editTags').value = article.tags;
+        this.$('editText').value = article.content;
+
+        this.editingNew = false;
+        this.$('editTitle').focus();
+      },
+
+      cancelEditing() {
+        this.renderActiveArticle();
+      },
+
+      saveCurrentArticle() {
+        const title = this.$('editTitle').value.trim();
+        const tags = this.$('editTags').value.trim();
+        const content = this.$('editText').value;
+        const activeWiki = this.state.currentWiki;
+
+        if (!title) {
+          alert('O título do artigo é obrigatório.');
+          return;
+        }
+
+        // Filtra artigos existentes na MESMA Wiki para resolver colisão de nome
+        const wikiArticles = this.state.articles.filter(a => (a.wiki || "Geral") === activeWiki);
+
+        if (this.editingNew) {
+          const uniqueTitle = this.getUniqueTitle(title, wikiArticles);
+          const id = 'art_' + Date.now() + Math.random().toString(36).substr(2, 4);
+          
+          const newArt = {
+            id,
+            title: uniqueTitle,
+            tags: tags,
+            content: content,
+            created: Date.now(),
+            modified: Date.now(),
+            wiki: activeWiki
+          };
+
+          this.state.articles.push(newArt);
+          this.currentArticleId = id;
+          this.showToast('Artigo criado!');
+        } else {
+          const artIndex = this.state.articles.findIndex(a => a.id === this.currentArticleId);
+          if (artIndex > -1) {
+            let uniqueTitle = title;
+            if (this.state.articles[artIndex].title.toLowerCase() !== title.toLowerCase()) {
+              const filterOthers = wikiArticles.filter(a => a.id !== this.currentArticleId);
+              uniqueTitle = this.getUniqueTitle(title, filterOthers);
+            }
+
+            this.state.articles[artIndex].title = uniqueTitle;
+            this.state.articles[artIndex].tags = tags;
+            this.state.articles[artIndex].content = content;
+            this.state.articles[artIndex].modified = Date.now();
+            this.showToast('Artigo atualizado!');
+          }
+        }
+
+        this.renderSidebar();
+        this.renderActiveArticle();
+      },
+
+      deleteCurrentArticle() {
+        if (!this.currentArticleId) return;
+        if (!confirm('Deseja realmente deletar esta nota permanentemente?')) return;
+
+        this.state.articles = this.state.articles.filter(a => a.id !== this.currentArticleId);
+        this.autoSelectActiveArticle();
+
+        this.showToast('Artigo excluído.');
+        this.renderSidebar();
+        this.renderActiveArticle();
+      },
+
+      // --- PERSONALIZAÇÃO (CONFIGURAÇÕES) ---
+      openSettings() {
+        const set = this.state.settings;
+        this.$('setWikiTitle').value = set.title || '';
+        this.$('setWikiDesc').value = set.description || '';
+        this.$('setWikiFont').value = set.fontStyle || 'sans';
+        this.$('setWikiFontSize').value = set.fontSize || 'medium';
+        this.$('setWikiLineHeight').value = set.lineHeight || 'normal';
+        this.$('setWikiTextAlign').value = set.textAlign || 'left';
+        this.$('setWikiBorderRadius').value = set.borderRadius || 'rounded';
+        this.$('setWikiSidebarStyle').value = set.sidebarStyle || 'glass';
+        this.$('setWikiMenuPos').value = set.menuPosition || 'left';
+        this.$('setWikiColorTheme').value = set.theme || 'dark-slate';
+
+        if (set.theme === 'custom' && set.customColors) {
+          this.$('customColorsContainer').style.display = 'block';
+          this.$('customBg').value = set.customColors.bg || '#0b0c10';
+          this.$('customText').value = set.customColors.text || '#e2e8f0';
+          this.$('customAccent').value = set.customColors.accent || '#8b5cf6';
+        } else {
+          this.$('customColorsContainer').style.display = 'none';
+        }
+
+        this.$('settingsDialog').showModal();
+      },
+
+      handleThemeSelect() {
+        const theme = this.$('setWikiColorTheme').value;
+        if (theme === 'custom') {
+          this.$('customColorsContainer').style.display = 'block';
+          
+          const set = this.state.settings;
+          this.$('customBg').value = set.customColors?.bg || '#0b0c10';
+          this.$('customText').value = set.customColors?.text || '#e2e8f0';
+          this.$('customAccent').value = set.customColors?.accent || '#8b5cf6';
+        } else {
+          this.$('customColorsContainer').style.display = 'none';
+        }
+        this.previewSettings();
+      },
+
+      // Aplica temporariamente as opções de design
+      previewSettings() {
+        const tempSettings = {
+          title: this.$('setWikiTitle').value,
+          description: this.$('setWikiDesc').value,
+          theme: this.$('setWikiColorTheme').value,
+          fontStyle: this.$('setWikiFont').value,
+          fontSize: this.$('setWikiFontSize').value,
+          lineHeight: this.$('setWikiLineHeight').value,
+          textAlign: this.$('setWikiTextAlign').value,
+          borderRadius: this.$('setWikiBorderRadius').value,
+          sidebarStyle: this.$('setWikiSidebarStyle').value,
+          menuPosition: this.$('setWikiMenuPos').value,
+          customColors: {
+            bg: this.$('customBg').value,
+            text: this.$('customText').value,
+            accent: this.$('customAccent').value
+          }
+        };
+
+        this.applyStyling(tempSettings);
+      },
+
+      applyStyling(settings) {
+        const root = document.documentElement;
+
+        // 1. Font Family
+        if (settings.fontStyle === 'serif') {
+          root.style.setProperty('--font-family', "'Lora', Georgia, serif");
+        } else if (settings.fontStyle === 'mono') {
+          root.style.setProperty('--font-family', "'Fira Code', monospace");
+        } else {
+          root.style.setProperty('--font-family', "'Plus Jakarta Sans', sans-serif");
+        }
+
+        // 2. Font Size
+        if (settings.fontSize === 'small') {
+          root.style.setProperty('--base-size', '13px');
+        } else if (settings.fontSize === 'large') {
+          root.style.setProperty('--base-size', '19px');
+        } else {
+          root.style.setProperty('--base-size', '16px');
+        }
+
+        // 3. Line Height (Novo)
+        if (settings.lineHeight === 'narrow') {
+          root.style.setProperty('--line-height', '1.4');
+        } else if (settings.lineHeight === 'wide') {
+          root.style.setProperty('--line-height', '1.9');
+        } else {
+          root.style.setProperty('--line-height', '1.6');
+        }
+
+        // 4. Text Align (Novo)
+        root.style.setProperty('--text-align', settings.textAlign === 'justify' ? 'justify' : 'left');
+
+        // 5. Border Radius (Novo)
+        if (settings.borderRadius === 'sharp') {
+          root.style.setProperty('--border-radius', '0px');
+        } else if (settings.borderRadius === 'very-rounded') {
+          root.style.setProperty('--border-radius', '20px');
+        } else {
+          root.style.setProperty('--border-radius', '8px');
+        }
+
+        // 6. Sidebar style (Novo)
+        const cards = document.querySelectorAll('.panel-card');
+        const styleClass = `style-${settings.sidebarStyle || 'glass'}`;
+        cards.forEach(c => {
+          c.classList.remove('style-glass', 'style-solid', 'style-minimal');
+          c.classList.add(styleClass);
+        });
+
+        // 7. Menu position
+        const layout = this.$('wikiLayout');
+        if (layout) {
+          if (settings.menuPosition === 'right') {
+            layout.className = 'wiki-layout menu-right';
+          } else {
+            layout.className = 'wiki-layout menu-left';
+          }
+        }
+
+        // 8. Color Theme Presets
+        let solidColor = '#141621';
+        if (settings.theme === 'dark-slate') {
+          this.setVariables(root, '#0b0c10', '#e2e8f0', '#8b5cf6', 'rgba(139, 92, 246, 0.15)', 'rgba(20, 22, 33, 0.75)', 'rgba(255, 255, 255, 0.08)');
+          solidColor = '#141621';
+        } 
+        else if (settings.theme === 'cyan-dark') {
+          this.setVariables(root, '#040d12', '#d0e7d2', '#22d3ee', 'rgba(34, 211, 238, 0.15)', 'rgba(24, 40, 32, 0.7)', 'rgba(255, 255, 255, 0.06)');
+          solidColor = '#122018';
+        } 
+        else if (settings.theme === 'forest-green') {
+          this.setVariables(root, '#0d1810', '#e3ede4', '#10b981', 'rgba(16, 185, 129, 0.15)', 'rgba(20, 36, 28, 0.75)', 'rgba(255, 255, 255, 0.08)');
+          solidColor = '#14241c';
+        } 
+        else if (settings.theme === 'solarized-light') {
+          this.setVariables(root, '#fdf6e3', '#586e75', '#b58900', 'rgba(181, 137, 0, 0.15)', '#eee8d5', 'rgba(0, 0, 0, 0.08)');
+          root.style.setProperty('--text-muted', '#93a1a1');
+          solidColor = '#e7dfc7';
+        }
+        else if (settings.theme === 'custom' && settings.customColors) {
+          const bg = settings.customColors.bg;
+          const text = settings.customColors.text;
+          const accent = settings.customColors.accent;
+          
+          const accentGlow = this.hexToRgbA(accent, 0.15);
+          const isDark = (text === '#ffffff' || text === '#e2e8f0');
+          const panelBg = this.hexToRgbA(isDark ? '#000000' : '#ffffff', isDark ? 0.25 : 0.05);
+          solidColor = isDark ? '#181818' : '#fafafa';
+          
+          this.setVariables(root, bg, text, accent, accentGlow, panelBg, 'rgba(255, 255, 255, 0.08)');
+        }
+
+        root.style.setProperty('--bg-solid', solidColor);
+        if (settings.sidebarStyle === 'solid') {
+          root.style.setProperty('--panel-bg', solidColor);
+        }
+      },
+
+      setVariables(root, bg, text, accent, accentGlow, panelBg, border) {
+        root.style.setProperty('--bg', bg);
+        root.style.setProperty('--text', text);
+        root.style.setProperty('--accent', accent);
+        root.style.setProperty('--accent-glow', accentGlow);
+        root.style.setProperty('--panel-bg', panelBg);
+        root.style.setProperty('--panel-border', border);
+        root.style.setProperty('--text-muted', 'rgba(128,128,128,0.7)');
+      },
+
+      hexToRgbA(hex, opacity) {
+        let c;
+        if(/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)){
+          c= hex.substring(1).split('');
+          if(c.length== 3){
+            c= [c[0], c[0], c[1], c[1], c[2], c[2]];
+          }
+          c= '0x' + c.join('');
+          return 'rgba('+[(c>>16)&255, (c>>8)&255, c&255].join(',')+','+opacity+')';
+        }
+        return 'rgba(128, 128, 128, ' + opacity + ')';
+      },
+
+      applyAndSaveSettings() {
+        this.state.settings.title = this.$('setWikiTitle').value.trim() || 'MorphWiki';
+        this.state.settings.description = this.$('setWikiDesc').value.trim() || '';
+        this.state.settings.fontStyle = this.$('setWikiFont').value;
+        this.state.settings.fontSize = this.$('setWikiFontSize').value;
+        this.state.settings.lineHeight = this.$('setWikiLineHeight').value;
+        this.state.settings.textAlign = this.$('setWikiTextAlign').value;
+        this.state.settings.borderRadius = this.$('setWikiBorderRadius').value;
+        this.state.settings.sidebarStyle = this.$('setWikiSidebarStyle').value;
+        this.state.settings.menuPosition = this.$('setWikiMenuPos').value;
+        this.state.settings.theme = this.$('setWikiColorTheme').value;
+        
+        if (this.state.settings.theme === 'custom') {
+          this.state.settings.customColors = {
+            bg: this.$('customBg').value,
+            text: this.$('customText').value,
+            accent: this.$('customAccent').value
+          };
+        }
+
+        this.applyStyling(this.state.settings);
+        this.updateHeaderInfo();
+        this.$('settingsDialog').close();
+        this.showToast('Configurações salvas!');
+      },
+
+      // --- EXPORTAR E IMPORTAR ARTIGOS JSON (Lote e Unitário) ---
+      exportJson() {
+        if (this.state.articles.length === 0) {
+          alert('Não há artigos para exportar.');
+          return;
+        }
+
+        const dataStr = JSON.stringify({
+          ferramenta: "MorphWiki",
+          tipo: "artigos_lote",
+          artigos: this.state.articles,
+          wikis: this.state.wikis
+        }, null, 2);
+
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${this.state.settings.title.toLowerCase().replace(/\s+/g, '_')}_biblioteca.json`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      },
+
+      // Exportação individual da nota ativa
+      exportSingleArticle() {
+        const article = this.state.articles.find(a => a.id === this.currentArticleId);
+        if (!article) return;
+
+        const dataStr = JSON.stringify({
+          ferramenta: "MorphWiki",
+          tipo: "artigo_unitario",
+          artigo: article
+        }, null, 2);
+
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `nota_${article.title.toLowerCase().replace(/\s+/g, '_')}.json`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        this.showToast('Artigo exportado individualmente!');
+      },
+
+      importJson(input) {
+        const file = input.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = JSON.parse(e.target.result);
+            
+            // Caso 1: Artigo Unitário
+            if (data.tipo === "artigo_unitario" && data.artigo) {
+              const art = data.artigo;
+              const targetWiki = art.wiki || this.state.currentWiki;
+              const wikiArticles = this.state.articles.filter(a => (a.wiki || "Geral") === targetWiki);
+              
+              const uniqueTitle = this.getUniqueTitle(art.title, wikiArticles);
+              const newId = 'art_' + Date.now() + Math.random().toString(36).substr(2, 4);
+              
+              // Garante que o namespace da wiki importada exista localmente
+              if (!this.state.wikis.includes(targetWiki)) {
+                this.state.wikis.push(targetWiki);
+                this.updateWikiSelectOptions();
+              }
+
+              const newArt = {
+                id: newId,
+                title: uniqueTitle,
+                tags: art.tags || 'importado',
+                content: art.content || '',
+                created: art.created || Date.now(),
+                modified: art.modified || Date.now(),
+                wiki: targetWiki
+              };
+
+              this.state.articles.push(newArt);
+              this.state.currentWiki = targetWiki;
+              this.$('wikiSelect').value = targetWiki;
+              this.currentArticleId = newId;
+
+              this.renderSidebar();
+              this.renderActiveArticle();
+              this.showToast(`Nota "${uniqueTitle}" importada na Wiki "${targetWiki}"!`);
+            }
+            // Caso 2: Importação direta de objeto simples (Sem invólucro)
+            else if (data.title && data.content) {
+              const targetWiki = data.wiki || this.state.currentWiki;
+              const wikiArticles = this.state.articles.filter(a => (a.wiki || "Geral") === targetWiki);
+
+              const uniqueTitle = this.getUniqueTitle(data.title, wikiArticles);
+              const newId = 'art_' + Date.now() + Math.random().toString(36).substr(2, 4);
+
+              const newArt = {
+                id: newId,
+                title: uniqueTitle,
+                tags: data.tags || 'importado',
+                content: data.content || '',
+                created: data.created || Date.now(),
+                modified: data.modified || Date.now(),
+                wiki: targetWiki
+              };
+
+              this.state.articles.push(newArt);
+              this.currentArticleId = newId;
+
+              this.renderSidebar();
+              this.renderActiveArticle();
+              this.showToast(`Nota "${uniqueTitle}" importada!`);
+            }
+            // Caso 3: Lote de Artigos
+            else if (data.artigos && Array.isArray(data.artigos)) {
+              let addedCount = 0;
+              
+              // Importa as novas Wikis declaradas no JSON
+              if (data.wikis && Array.isArray(data.wikis)) {
+                data.wikis.forEach(w => {
+                  if (!this.state.wikis.includes(w)) {
+                    this.state.wikis.push(w);
+                  }
+                });
+                this.updateWikiSelectOptions();
+              }
+
+              data.artigos.forEach(impArt => {
+                const targetWiki = impArt.wiki || "Geral";
+                const wikiArticles = this.state.articles.filter(a => (a.wiki || "Geral") === targetWiki);
+                
+                const uniqueTitle = this.getUniqueTitle(impArt.title, wikiArticles);
+                const newId = 'art_' + Date.now() + Math.random().toString(36).substr(2, 4);
+
+                if (!this.state.wikis.includes(targetWiki)) {
+                  this.state.wikis.push(targetWiki);
+                }
+
+                const newArt = {
+                  id: newId,
+                  title: uniqueTitle,
+                  tags: impArt.tags || 'importado',
+                  content: impArt.content || '',
+                  created: impArt.created || Date.now(),
+                  modified: impArt.modified || Date.now(),
+                  wiki: targetWiki
+                };
+
+                this.state.articles.push(newArt);
+                addedCount++;
+                this.currentArticleId = newId;
+              });
+
+              this.updateWikiSelectOptions();
+              this.renderSidebar();
+              this.renderActiveArticle();
+              this.showToast(`${addedCount} artigos importados!`);
+            } else {
+              alert('Formato JSON não reconhecido.');
+            }
+          } catch (err) {
+            alert('Erro ao processar arquivo JSON: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+        input.value = '';
+      },
+
+      getUniqueTitle(title, currentArticles) {
+        let uniqueTitle = title;
+        let counter = 2;
+
+        const regex = /^(.*?)\s*\((\d+)\)$/;
+        const match = title.match(regex);
+        let baseTitle = title;
+        if (match) {
+          baseTitle = match[1];
+          counter = parseInt(match[2], 10);
+        }
+
+        while (currentArticles.some(a => a.title.toLowerCase() === uniqueTitle.toLowerCase())) {
+          uniqueTitle = `${baseTitle} (${counter})`;
+          counter++;
+        }
+        return uniqueTitle;
+      },
+
+      // --- QUINE SYSTEM: SAVE HTML ---
+      saveWiki() {
+        this.renderActiveArticle();
+        
+        // CORREÇÃO XSS: Escapa a tag HTML antes de inserir no JSON para evitar injeção/quebra
+        const serialized = JSON.stringify(this.state, null, 2).replace(/</g, '\\u003c');
+        this.$('wiki-data').textContent = serialized;
+
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = this.state.settings.title.toLowerCase().replace(/\s+/g, '_') + '.html';
+        link.click();
+        URL.revokeObjectURL(link.href);
+
+        this.showToast('MorphWiki salva com sucesso!');
+      },
+
+      // --- AUXILIARES E PARSERS ---
+      formatDate(timestamp, short = false) {
+        if (!timestamp) return '';
+        const d = new Date(timestamp);
+        const pad = (n) => n.toString().padStart(2, '0');
+        const dateStr = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+        if (short) return dateStr;
+        return `${dateStr} às ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      },
+
+      renderMarkdown(md) {
+        if (!md) return '<p style="color:var(--text-muted); font-style:italic;">Sem conteúdo.</p>';
+        
+        let html = md
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        
+        // Títulos
+        html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+        html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+        html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+        
+        // Negrito e Itálico
+        html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        
+        // Blocos de Código
+        html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+        html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+        
+        // Listas simples
+        html = html.replace(/^\* (.*$)/gim, '<ul><li>$1</li></ul>');
+        html = html.replace(/<\/ul>\s*<ul>/g, '');
+
+        // Checkboxes (To-Do Lists) - Nova feature
+        html = html.replace(/^\[ \] (.*$)/gim, '<label><input type="checkbox" disabled> $1</label><br>');
+        html = html.replace(/^\[x\] (.*$)/gim, '<label><input type="checkbox" checked disabled> $1</label><br>');
+        
+        // Quebras de linha e parágrafos
+        html = html.replace(/\n\n/g, '</p><p>');
+        html = html.replace(/\n/g, '<br>');
+
+        // Links internos e cross-wiki [[WikiAlvo: TituloNota]] ou [[WikiAlvo: TituloNota|Label]]
+        const knownWikis = this.getWikisList();
+
+        const parseWikiLink = (rawLink, labelText = null) => {
+          const parts = rawLink.split(':');
+          if (parts.length >= 2) {
+            const prefix = parts[0].trim();
+            const noteTitle = parts.slice(1).join(':').trim();
+            
+            // Verifica se o prefixo coincide com alguma das sub-wikis conhecidas
+            if (knownWikis.includes(prefix)) {
+              const label = labelText || rawLink;
+              return `<a href="javascript:void(0)" onclick="app.navigateToCrossWiki('${prefix}', '${noteTitle}')">${label}</a>`;
+            }
+          }
+          // Caso padrão da sub-wiki ativa
+          const label = labelText || rawLink;
+          return `<a href="javascript:void(0)" onclick="app.navigateToTitle('${rawLink.trim()}')">${label}</a>`;
+        };
+
+        html = html.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, (match, dest, label) => {
+          return parseWikiLink(dest, label);
+        });
+        html = html.replace(/\[\[([^\]]+)\]\]/g, (match, dest) => {
+          return parseWikiLink(dest);
+        });
+
+        // Links externos Markdown [texto](URL) - Correção XSS
+        html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, text, url) => {
+          let sanitizedUrl = url.trim();
+          if (/^javascript:/i.test(sanitizedUrl)) {
+            sanitizedUrl = '#'; // Neutraliza possível XSS
+          }
+          return `<a href="${sanitizedUrl}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+        });
+
+        return `<p>${html}</p>`.replace(/<p>\s*<\/p>/g, '');
+      },
+
+      showToast(message, type = 'success') {
+        const toast = this.$('toast');
+        toast.textContent = message;
+        toast.style.background = type === 'success' ? 'var(--success)' : 'var(--error)';
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3000);
+      },
+
+      setupModalFallback() {
+        const dialog = this.$('settingsDialog');
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          dialog.addEventListener('click', (event) => {
+            if (event.target !== dialog) return;
+
+            const rect = dialog.getBoundingClientRect();
+            const isInside = (
+              rect.top <= event.clientY &&
+              event.clientY <= rect.top + rect.height &&
+              rect.left <= event.clientX &&
+              event.clientX <= rect.left + rect.width
+            );
+
+            if (!isInside) {
+              dialog.close();
+            }
+          });
+        }
+      }
+    };
+
+    // Auto inicialização e atalhos de teclado (Ctrl+S)
+    window.addEventListener('DOMContentLoaded', () => {
+      app.init();
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+          e.preventDefault();
+          if (app.$('articleEditPanel').style.display === 'flex') {
+            app.saveCurrentArticle();
+          } else {
+            app.saveWiki();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
